@@ -1,0 +1,16 @@
+{
+  "name": "sistema-ferreteria",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/api", "apps/web"],
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev -w @ferreteria/api\" \"npm run dev -w @ferreteria/web\"",
+    "build": "npm run build -w @ferreteria/api && npm run build -w @ferreteria/web",
+    "test": "npm run test -w @ferreteria/api && npm run test -w @ferreteria/web",
+    "typecheck": "npm run typecheck -w @ferreteria/api && npm run typecheck -w @ferreteria/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

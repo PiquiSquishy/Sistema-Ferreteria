@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.eap
+*.ldb
+Historias_de_Usuario_Five_Stick.xlsx
+AUDITORIA.md
