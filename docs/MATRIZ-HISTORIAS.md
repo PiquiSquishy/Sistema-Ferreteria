@@ -15,7 +15,7 @@ Estado general: la implementación base está integrada en el código; falta val
 | SCRUM-11 | HU-V07 Contado y crédito | Contado pagado automáticamente; crédito exige vencimiento y conserva saldo. | Método de pago, fecha límite y cálculo del saldo. |
 | SCRUM-12 | HU-V08 Cobranzas | Registrar pagos parciales con fecha y recalcular saldo pendiente. | Pagos relacionados a venta con validación de sobrepago. |
 | SCRUM-13 | HU-V09 Consulta de cobranzas | Administración consulta pagos, cliente, venta y saldo. | Endpoint administrativo de pagos; probar filtros y permisos. |
-| SCRUM-14 | HU-V10 Historial de ventas | Filtrar ventas por fechas y responsable. | Filtros por rango de fechas; falta filtro explícito por responsable en la interfaz/API. |
+| SCRUM-14 | HU-V10 Historial de ventas | Filtrar ventas por fechas y responsable. | Filtros por rango de fechas; incluye filtro por período y responsable en la interfaz/API. |
 | SCRUM-15 | HU-V11 Reporte de ventas | Resumir periodo, cantidad, total y detalle; exportar información. | Reporte API y exportación CSV en pantalla. |
 | SCRUM-16 | HU-V12 Movimientos de stock | Descontar stock en ventas, impedir negativo y conservar movimientos/responsable. | Transacciones y libro de movimientos con entradas y salidas. |
 
@@ -35,6 +35,7 @@ Estado general: la implementación base está integrada en el código; falta val
 ## Pendientes de verificación conocidos
 
 - Ejecutar los flujos completos contra una instancia PostgreSQL local controlada; solo se confirmó la aplicación de la migración en base temporal.
-- Agregar filtro de ventas por responsable para completar HU-V10.
+- Ejecutar pruebas funcionales de cada criterio (incluido el filtro de responsable de HU-V10) antes de cerrar las historias.
 - Revisar criterios originales de cada historia y marcar individualmente las historias/subtareas en Jira después de las pruebas.
 - Validar Docker/Render/Vercel en cuentas de despliegue; todavía no hay conexión externa configurada.
+
