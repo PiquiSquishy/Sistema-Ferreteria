@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: sistema-ferreteria-api
+    runtime: docker
+    dockerContext: .
+    dockerfilePath: apps/api/Dockerfile
+    healthCheckPath: /api/health
+    preDeployCommand: npx --yes prisma@7.10.1 migrate deploy --config prisma.config.ts
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false

@@ -1,8 +1,10 @@
 import "dotenv/config";
-import { defineConfig, env } from "prisma/config";
 
-export default defineConfig({
+const datasourceUrl = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
+if (!datasourceUrl) throw new Error("Define DATABASE_URL o DIRECT_URL para las migraciones.");
+
+export default {
   schema: "prisma/schema.prisma",
   migrations: { path: "prisma/migrations" },
-  datasource: { url: env("DATABASE_URL") },
-});
+  datasource: { url: datasourceUrl },
+};

@@ -7,12 +7,239 @@ datasource db {
   provider = "postgresql"
 }
 
-model Customer {
+enum Role {
+  ADMIN
+  PROMOTER
+  CLERK
+}
+
+enum OrderStatus {
+  OPEN
+  CONVERTED
+  CANCELLED
+}
+
+enum PurchaseStatus {
+  ORDERED
+  PARTIAL
+  RECEIVED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  CREDIT
+  TRANSFER
+  OTHER
+}
+
+enum StockMovementType {
+  ENTRY
+  EXIT
+  ADJUSTMENT
+}
+
+model User {
+  id           String          @id @default(cuid())
+  username     String          @unique @db.VarChar(80)
+  displayName  String          @db.VarChar(160)
+  passwordHash String          @db.VarChar(255)
+  role         Role            @default(PROMOTER)
+  active       Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  sessions     Session[]
+  sales        Sale[]
+  receipts     GoodsReceipt[]
+  movements    StockMovement[]
+}
+
+model Session {
   id        String   @id @default(cuid())
-  name      String   @db.VarChar(160)
-  phone     String   @db.VarChar(40)
-  address   String   @db.VarChar(240)
-  taxId     String?  @db.VarChar(40)
+  tokenHash String   @unique @db.VarChar(64)
+  expiresAt DateTime
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Customer {
+  id        String          @id @default(cuid())
+  name      String          @db.VarChar(160)
+  phone     String          @db.VarChar(40)
+  address   String          @db.VarChar(240)
+  taxId     String?         @db.VarChar(40)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  orders    CustomerOrder[]
+  sales     Sale[]
+}
+
+model Supplier {
+  id        String          @id @default(cuid())
+  name      String          @db.VarChar(160)
+  phone     String          @db.VarChar(40)
+  address   String          @db.VarChar(240)
+  taxId     String?         @db.VarChar(40)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  orders    PurchaseOrder[]
+  receipts  GoodsReceipt[]
+}
+
+model Product {
+  id            String              @id @default(cuid())
+  sku           String              @unique @db.VarChar(60)
+  name          String              @db.VarChar(160)
+  description   String?             @db.VarChar(500)
+  unitPrice     Decimal             @db.Decimal(12, 2)
+  unitCost      Decimal             @default(0) @db.Decimal(12, 2)
+  stock         Int                 @default(0)
+  lowStockAt    Int                 @default(5)
+  active        Boolean             @default(true)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  movements     StockMovement[]
+  orderItems    CustomerOrderItem[]
+  saleItems     SaleItem[]
+  purchaseItems PurchaseOrderItem[]
+  receiptItems  GoodsReceiptItem[]
+}
+
+model CustomerOrder {
+  id         String              @id @default(cuid())
+  number     Int                 @unique @default(autoincrement())
+  status     OrderStatus         @default(OPEN)
+  notes      String?             @db.VarChar(500)
+  createdAt  DateTime            @default(now())
+  customerId String
+  customer   Customer            @relation(fields: [customerId], references: [id])
+  items      CustomerOrderItem[]
+  sale       Sale?
+}
+
+model CustomerOrderItem {
+  id        String        @id @default(cuid())
+  quantity  Int
+  unitPrice Decimal       @db.Decimal(12, 2)
+  orderId   String
+  order     CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product       @relation(fields: [productId], references: [id])
+}
+
+model Sale {
+  id            String         @id @default(cuid())
+  number        Int            @unique @default(autoincrement())
+  total         Decimal        @db.Decimal(12, 2)
+  paymentMethod PaymentMethod
+  dueDate       DateTime?
+  signed        Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  customerId    String
+  customer      Customer       @relation(fields: [customerId], references: [id])
+  responsibleId String
+  responsible   User           @relation(fields: [responsibleId], references: [id])
+  orderId       String?        @unique
+  order         CustomerOrder? @relation(fields: [orderId], references: [id])
+  items         SaleItem[]
+  payments      Payment[]
+  note          SalesNote?
+}
+
+model SaleItem {
+  id        String  @id @default(cuid())
+  quantity  Int
+  unitPrice Decimal @db.Decimal(12, 2)
+  saleId    String
+  sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model SalesNote {
+  id        String   @id @default(cuid())
+  number    String   @unique @db.VarChar(80)
+  signed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  saleId    String   @unique
+  sale      Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id     String        @id @default(cuid())
+  amount Decimal       @db.Decimal(12, 2)
+  method PaymentMethod @default(CASH)
+  paidAt DateTime      @default(now())
+  saleId String
+  sale   Sale          @relation(fields: [saleId], references: [id])
+}
+
+model PurchaseOrder {
+  id         String              @id @default(cuid())
+  number     Int                 @unique @default(autoincrement())
+  status     PurchaseStatus      @default(ORDERED)
+  notes      String?             @db.VarChar(500)
+  createdAt  DateTime            @default(now())
+  supplierId String
+  supplier   Supplier            @relation(fields: [supplierId], references: [id])
+  items      PurchaseOrderItem[]
+  receipts   GoodsReceipt[]
+}
+
+model PurchaseOrderItem {
+  id        String        @id @default(cuid())
+  quantity  Int
+  unitCost  Decimal       @db.Decimal(12, 2)
+  orderId   String
+  order     PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product       @relation(fields: [productId], references: [id])
+}
+
+model GoodsReceipt {
+  id           String             @id @default(cuid())
+  receivedAt   DateTime           @default(now())
+  observation  String?            @db.VarChar(500)
+  supplierId   String
+  supplier     Supplier           @relation(fields: [supplierId], references: [id])
+  orderId      String?
+  order        PurchaseOrder?     @relation(fields: [orderId], references: [id])
+  receivedById String
+  receivedBy   User               @relation(fields: [receivedById], references: [id])
+  items        GoodsReceiptItem[]
+  document     PurchaseDocument?
+}
+
+model GoodsReceiptItem {
+  id           String       @id @default(cuid())
+  quantity     Int
+  quantityDiff Int          @default(0)
+  observation  String?      @db.VarChar(300)
+  receiptId    String
+  receipt      GoodsReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product      @relation(fields: [productId], references: [id])
+}
+
+model PurchaseDocument {
+  id           String       @id @default(cuid())
+  number       String       @unique @db.VarChar(80)
+  documentDate DateTime
+  total        Decimal      @db.Decimal(12, 2)
+  createdAt    DateTime     @default(now())
+  receiptId    String       @unique
+  receipt      GoodsReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+}
+
+model StockMovement {
+  id            String            @id @default(cuid())
+  type          StockMovementType
+  quantity      Int
+  balance       Int
+  reference     String?           @db.VarChar(100)
+  createdAt     DateTime          @default(now())
+  productId     String
+  product       Product           @relation(fields: [productId], references: [id])
+  responsibleId String
+  responsible   User              @relation(fields: [responsibleId], references: [id])
 }

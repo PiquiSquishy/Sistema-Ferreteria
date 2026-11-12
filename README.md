@@ -1,39 +1,55 @@
 # Sistema Ferretería
 
-Sistema web para ventas, compras, inventario y cobranzas, basado en las historias HU-V01–HU-V12 y HU-C01–HU-C08.
+Aplicación web progresiva para ventas, compras, inventario y cobranzas de Five Stick. Este repositorio contiene el frontend React/TypeScript, la API NestJS, el esquema PostgreSQL y la primera migración integral.
 
-## Estado
+## Módulos implementados
 
-En desarrollo. La primera rama de trabajo prepara el monorepo e implementa el flujo inicial de registro y consulta de clientes (SCRUM-5 / HU-V01). No desplegar ni conectar a datos reales todavía: no hay autenticación, configuración de producción ni base PostgreSQL validada.
+- Clientes y proveedores con validación de datos y NIT opcional.
+- Catálogo de productos, consulta/búsqueda de existencias, mínimos de stock, ajustes y libro de movimientos.
+- Pedidos de clientes y conversión de pedido a venta.
+- Ventas de contado y crédito, nota de venta con firma, descuento de stock transaccional y responsable.
+- Cobranzas con pagos parciales, vencimiento y saldo pendiente.
+- Pedidos de compra, recepciones parciales, comparación de cantidades, observaciones, documento asociado e ingreso a inventario.
+- Historial, filtros y reportes CSV de ventas e inventario.
+- Inicio de sesión JWT con refresh token rotatorio, administración de usuarios y permisos por rol en la API.
+- Manifest y service worker PWA. Las operaciones comerciales siempre requieren respuesta del servidor; no se guardan ventas ni pagos sin conexión.
 
-## Stack
+## Ejecutar en desarrollo
 
-- `apps/web`: React, TypeScript, Vite, React Router, TanStack Query, React Hook Form, Zod y PWA.
-- `apps/api`: NestJS, TypeScript, Prisma y PostgreSQL.
-- `docs/AUDITORIA-inicial.md`: inventario del estado real y trazabilidad con Jira.
+Requisitos: Node.js 24+, npm y Docker Desktop para PostgreSQL local (o una instancia PostgreSQL compatible).
 
-## Requisitos locales
+1. Instala las dependencias desde la raíz con `npm install`.
+2. Inicia la base local con `docker compose up -d postgres`.
+3. Copia `apps/api/.env.example` a `apps/api/.env`. Para la base local conserva `DATABASE_URL` del ejemplo y cambia `JWT_SECRET` por una cadena aleatoria propia de al menos 32 caracteres.
+4. Genera el cliente y aplica el esquema: `npm run db:generate -w @ferreteria/api` y `npm run db:migrate -w @ferreteria/api`.
+5. Define `ADMIN_PASSWORD` en el archivo local `.env` con una contraseña propia de al menos 12 caracteres; luego ejecuta `npm run db:seed -w @ferreteria/api` para crear o actualizar el usuario administrador inicial.
+6. Copia `apps/web/.env.example` a `apps/web/.env` si necesitas cambiar `VITE_API_URL`.
+7. Inicia la API y la web con `npm run dev`.
 
-- Node.js 24 o superior.
-- PostgreSQL local para persistencia.
+La interfaz queda en `http://localhost:5173`, la API en `http://localhost:3000/api` y Swagger en `http://localhost:3000/api/docs`.
 
-## Preparar y ejecutar
+Para Supabase, configura `DATABASE_URL` con la conexión de runtime y `DIRECT_URL` con la conexión directa que Prisma usa para migraciones. Nunca guardes valores reales en Git.
 
-1. Instala dependencias desde la raíz: `npm install`.
-2. Copia `apps/api/.env.example` a `apps/api/.env` y configura `DATABASE_URL` con una base de desarrollo local.
-3. Copia `apps/web/.env.example` a `apps/web/.env` si la API no escucha en `http://localhost:3000/api`.
-4. Genera el cliente y aplica la migración inicial en una base de desarrollo vacía: `npm exec -w @ferreteria/api prisma generate` y `npm exec -w @ferreteria/api prisma migrate deploy`.
-5. Inicia API y web: `npm run dev`.
+## Roles
 
-La web queda en `http://localhost:5173`; la API en `http://localhost:3000/api`; Swagger en `http://localhost:3000/api/docs`.
+- **Promotor:** clientes, inventario, pedidos, ventas y registro de pagos.
+- **Encargado:** las operaciones de tienda, proveedores, compras, recepciones y ajustes de stock.
+- **Administrador:** acceso completo, usuarios y reportes.
 
-## Validación
+La interfaz oculta módulos no disponibles para el rol y la API vuelve a verificar cada permiso. La cuenta inicial se crea únicamente mediante el seed y credenciales configuradas por la persona que instala el sistema.
 
-`npm run typecheck`, `npm test` y `npm run build` ejecutan las verificaciones configuradas. Las pruebas actuales cubren la validación de los campos del cliente y las llamadas del servicio de persistencia; no sustituyen pruebas de integración contra PostgreSQL.
+## Comprobaciones
 
-## Límites actuales
+- `npm run typecheck`
+- `npm run build`
+- `npm test`
 
-- Todavía falta autenticación y autorización por rol; la API actual es solo de desarrollo y no debe exponerse a una red pública.
-- Sin `DATABASE_URL` no es posible verificar una operación real de lectura/escritura ni aplicar migraciones.
-- No hay modo offline para operaciones comerciales.
-- Ventas a crédito, pagos parciales, anulaciones y otros asuntos abiertos están documentados en la auditoría; no se les asignaron reglas inventadas.
+Las migraciones de PostgreSQL deben aplicarse en una base vacía compatible con este esquema. No se aplicaron a una instancia durante esta entrega porque no había una base activa configurada en el equipo.
+
+## Despliegue
+
+Hay archivos de preparación para Docker, Render y Vercel. La API requiere `DATABASE_URL`, `JWT_SECRET` y `WEB_ORIGIN`; el frontend requiere `VITE_API_URL`. En producción configura una conexión segura a Supabase, configura una clave JWT propia y aplica las migraciones de forma controlada antes de iniciar tráfico. No se desplegó en servicios externos: faltan las credenciales del proyecto Supabase, Render y Vercel.
+
+## Trazabilidad
+
+La matriz de historias y el estado inicial de Jira/GitHub están en [`docs/AUDITORIA-inicial.md`](docs/AUDITORIA-inicial.md). El backlog contiene las historias HU-V01–HU-V12 y HU-C01–HU-C08, más sus subtareas. Los tickets genéricos SCRUM-1, SCRUM-2 y SCRUM-3 no traían descripción ni criterios; sus nombres y alcance se deben vincular a entregables concretos antes de cerrarlos.
