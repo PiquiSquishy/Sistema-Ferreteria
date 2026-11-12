@@ -44,7 +44,7 @@ La interfaz oculta módulos no disponibles para el rol y la API vuelve a verific
 - `npm run build`
 - `npm test`
 
-Las migraciones de PostgreSQL deben aplicarse en una base vacía compatible con este esquema. No se aplicaron a una instancia durante esta entrega porque no había una base activa configurada en el equipo.
+Las migraciones de PostgreSQL se aplicaron correctamente en una instancia temporal aislada. La prueba integral de login y operaciones requiere una base PostgreSQL activa y queda pendiente; no se modificó ninguna base instalada ni se conservaron datos de prueba.
 
 ## Despliegue
 
@@ -52,4 +52,5 @@ Hay archivos de preparación para Docker, Render y Vercel. La API requiere `DATA
 
 ## Trazabilidad
 
-La matriz de historias y el estado inicial de Jira/GitHub están en [`docs/AUDITORIA-inicial.md`](docs/AUDITORIA-inicial.md). El backlog contiene las historias HU-V01–HU-V12 y HU-C01–HU-C08, más sus subtareas. Los tickets genéricos SCRUM-1, SCRUM-2 y SCRUM-3 no traían descripción ni criterios; sus nombres y alcance se deben vincular a entregables concretos antes de cerrarlos.
+La matriz de historias y el estado inicial de Jira/GitHub están en [`docs/AUDITORIA-inicial.md`](docs/AUDITORIA-inicial.md). El backlog contiene las historias HU-V01–HU-V12 y HU-C01–HU-C08, más sus subtareas. Los tickets genéricos SCRUM-1, SCRUM-2 y SCRUM-3 no traían descripción ni criterios; sus alcances ahora están documentados en Jira. SCRUM-1 quedó finalizado; SCRUM-2 y SCRUM-3 permanecen en curso mientras se completan pruebas funcionales y configuración externa. La matriz de historias está en `docs/MATRIZ-HISTORIAS.md`.
+
