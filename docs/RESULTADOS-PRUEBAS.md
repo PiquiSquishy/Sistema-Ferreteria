@@ -98,6 +98,26 @@ Hallazgos de la revisión de código (no son ejecuciones):
 | Lighthouse móvil y PWA en dispositivos | RNF-04, 20 | Web desplegada o servida en local |
 | Cabeceras y HTTPS en producción | RNF-11, 12 | Despliegue en Render y Vercel |
 
+## 5. Flujos funcionales con PostgreSQL (8 de diciembre de 2026)
+
+Ejecución sobre el commit `4ca1cab`, con un contenedor `postgres:17-alpine` temporal (puerto local 55432), migraciones aplicadas con `prisma migrate deploy`, el administrador de `seed.ts` y los datos de `seed-demo.ts`. La API se compiló y se ejecutó en el puerto 3100.
+
+| Verificación | Resultado |
+|---|---|
+| `npm run typecheck`, `npm test -w @ferreteria/api` | ✅ 0 errores · 19/19 pruebas |
+| `npm audit --omit=dev` | ✅ 0 vulnerabilidades (RNF-13 resuelto) |
+| `scripts/prueba-flujos.mjs` (permisos, venta a crédito, cobranza, nota, compras, reportes, seguridad) | ✅ 25 correctas, 0 fallidas |
+| HU-V05: venta registrada por el Encargado, con él como responsable y stock descontado | ✅ 201 |
+| HU-V09: `GET /payments?customerId` devuelve solo pagos del cliente | ✅ |
+| HU-C03/C04: el Encargado lista pedidos de compra para vincular la recepción (corregido en `4ca1cab`; antes 403) | ✅ 200 |
+| HU-C06: la recepción suma stock solo al producto recibido y registra la entrada con responsable y fecha | ✅ 9 → 13; no recibido 12 → 12 |
+| HU-C07: `GET /purchase-orders?supplierId&from&to` filtra por proveedor y fecha | ✅ |
+| Swagger en `/api/docs` en desarrollo | ✅ 200 |
+| `seed-demo.ts` ejecutado por segunda vez | ✅ "Los datos de demostración ya existen. No se hizo ningún cambio." |
+| `seed-demo.ts` con `NODE_ENV=production` | ✅ Se niega a ejecutarse |
+
+Siguen pendientes: paginación de listados (RNF-01, SCRUM-121), primer respaldo y prueba de restauración (RNF-19, SCRUM-126) y las pruebas en producción, porque el sistema aún no está desplegado (SCRUM-3).
+
 ## Cómo repetir estas pruebas
 
 ```bash
