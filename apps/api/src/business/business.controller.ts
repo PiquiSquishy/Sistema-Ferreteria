@@ -32,7 +32,8 @@ export class BusinessController {
   @Put("products/:id/stock") adjustStock(@Param("id") id: string, @Body() body: Record<string, unknown>, @CurrentUser() user: Principal) { return this.business.adjustInventory(id, body, user); }
   @Get("inventory/movements") movements(@Query("productId") productId?: string) { return this.business.listMovements(productId); }
 
-  @Roles("ADMIN")
+  // HU-C03/HU-C04: el Encargado necesita ver los pedidos para vincular y verificar la recepción.
+  @Roles("ADMIN", "CLERK")
   @Get("purchase-orders") purchaseOrders(@Query("supplierId") supplierId?: string, @Query("from") from?: string, @Query("to") to?: string) { return this.business.listPurchaseOrders({ supplierId, from, to }); }
   @Roles("ADMIN")
   @Post("purchase-orders") createPurchaseOrder(@Body() body: Record<string, unknown>) { return this.business.createPurchaseOrder(body); }
