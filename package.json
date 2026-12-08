@@ -17,6 +17,7 @@
     "concurrently": "^9.2.1"
   },
   "overrides": {
-    "effect": "3.22.6"
+    "effect": "3.22.6",
+    "glob": "^15.0.3"
   }
 }

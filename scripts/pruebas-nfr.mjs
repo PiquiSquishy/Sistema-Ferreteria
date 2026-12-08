@@ -1,7 +1,8 @@
 import { createHmac, scryptSync, randomBytes } from "node:crypto";
 // Uso: con la API corriendo y el mismo JWT_SECRET en el entorno:
 //   API_URL=http://127.0.0.1:3000/api JWT_SECRET=... node scripts/pruebas-nfr.mjs
-// Firma tokens de prueba con JWT_SECRET para verificar permisos por rol; no crea ni modifica datos.
+// Firma tokens de prueba con JWT_SECRET y, para los permisos por rol, inicia sesión con un promotor de demostración.
+// No crea ni modifica datos de negocio (solo sesiones de inicio de sesión).
 const B = (process.env.API_URL ?? "http://127.0.0.1:3000/api").replace(/\/$/, "");
 if (!process.env.JWT_SECRET) throw new Error("Define JWT_SECRET (el mismo que usa la API).");
 const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.ceil(p / 100 * s.length) - 1)]; };
@@ -26,7 +27,12 @@ await check("S2 token falsificado -> 401", "/customers", { headers: { Authorizat
 await check("S3 alg none -> 401", "/customers", { headers: { Authorization: "Bearer " + none } }, (r) => r.status === 401);
 await check("S4 token vencido -> 401", "/customers", { headers: { Authorization: "Bearer " + sign({ sub: "u", role: "ADMIN", type: "access", exp: now - 5 }) } }, (r) => r.status === 401);
 await check("S5 refresh usado como access -> 401", "/customers", { headers: { Authorization: "Bearer " + sign({ sub: "u", type: "refresh", exp: now + 60 }) } }, (r) => r.status === 401);
-const prom = { Authorization: "Bearer " + sign({ sub: "u", username: "p", displayName: "P", role: "PROMOTER", type: "access", exp: now + 60 }) };
+// La API busca al usuario en la base en cada petición: un token bien firmado de un usuario inexistente se rechaza con 401.
+await check("S5b token firmado de usuario inexistente -> 401", "/customers", { headers: { Authorization: "Bearer " + sign({ sub: "no-existe", role: "ADMIN", type: "access", exp: now + 60 }) } }, (r) => r.status === 401);
+// Para probar los permisos por rol hace falta un promotor real (datos de demostración: npm run db:seed:demo).
+const promLogin = await fetch(B + "/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: process.env.PROMOTER_USERNAME ?? "promotor1", password: process.env.DEMO_PASSWORD ?? "FiveStick-2026" }) });
+if (promLogin.status !== 201) throw new Error(`No se pudo iniciar sesión como promotor (${promLogin.status}). Carga los datos de demostración o define PROMOTER_USERNAME y DEMO_PASSWORD.`);
+const prom = { Authorization: "Bearer " + (await promLogin.json()).accessToken };
 await check("S6 promotor a reportes -> 403", "/reports/sales", { headers: prom }, (r) => r.status === 403);
 await check("S7 promotor a usuarios -> 403", "/auth/users", { headers: prom }, (r) => r.status === 403);
 await check("S8 promotor crea producto -> 403", "/products", { method: "POST", headers: { ...prom, "Content-Type": "application/json" }, body: "{}" }, (r) => r.status === 403);
