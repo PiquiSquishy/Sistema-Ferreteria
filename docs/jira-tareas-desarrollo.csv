@@ -1,0 +1,33 @@
+Summary,Issue Type,Labels,Description
+"Cargar datos de prueba en la base de datos (seed)",Task,desarrollo datos-prueba,"Objetivo: contar con datos de prueba iguales en cada instalación para validar las historias SCRUM-5 a SCRUM-24.
+
+Alcance:
+- Crear el usuario administrador con prisma/seed.ts (npm run db:seed -w @ferreteria/api), definiendo ADMIN_USERNAME y ADMIN_PASSWORD (12 caracteres o más) en .env.
+- Cargar datos de demostración con prisma/seed-demo.ts (npm run db:seed:demo -w @ferreteria/api): usuarios gerente, encargado, promotor1 y promotor2; 32 productos, 15 clientes, 5 proveedores y unas 80 ventas, compras, recepciones y cobranzas desde el 1 de octubre.
+- Los datos se crean con los métodos de BusinessService, así que se aplican las mismas reglas que en la API (stock sin negativos, movimientos, saldos).
+
+Criterios de aceptación:
+- El seed se puede ejecutar dos veces sin duplicar datos.
+- El seed se niega a correr con NODE_ENV=production.
+- Con los datos cargados se puede iniciar sesión con cada rol y ver ventas, compras, cobranzas e inventario.
+- El procedimiento queda documentado en el README."
+"Definir y documentar los endpoints de la API",Task,desarrollo api,"Objetivo: definir los endpoints REST que consume el frontend y documentarlos en Swagger.
+
+Base: http://localhost:3000/api; documentación en /api/docs (desactivada en producción salvo SWAGGER_ENABLED=true).
+
+Endpoints:
+- Autenticación: POST /auth/login, /auth/refresh, /auth/logout; GET /auth/me; GET/POST /auth/users; PATCH/DELETE /auth/users/:id
+- Clientes: GET/POST /customers
+- Productos e inventario: GET/POST /products (?search); PUT /products/:id/stock; GET /inventory/movements (?productId)
+- Proveedores: GET/POST /suppliers (?search)
+- Pedidos: GET/POST /orders
+- Ventas: GET /sales (?from&to&customerId&responsibleId); GET /sales/pending; POST /sales; POST /sales/:id/payments; POST /sales/:id/note
+- Cobranzas: GET /payments (?customerId)
+- Compras: GET/POST /purchase-orders (?supplierId&from&to); GET/POST /receipts (?supplierId&from&to); POST /receipts/:id/document
+- Reportes: GET /reports/sales (?from&to); GET /reports/inventory
+- Salud: GET /health
+
+Criterios de aceptación:
+- Cada endpoint aparece en Swagger con su método, sus parámetros, el cuerpo esperado y las respuestas.
+- Los endpoints protegidos exigen token y verifican el rol.
+- Cada endpoint se prueba con los datos de prueba cargados."

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five Stick · Requisitos no funcionales</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14181a;--mut:#5b6469;--line:#dfe5e2;--em:#00a86b;--em2:#e3f6ee;--pk:#ffd6e0;--ok:#0e8a55;--okb:#dcf3e8;--warn:#9a6400;--warnb:#fff1cc;--bad:#b4232f;--badb:#fde0e3;--na:#4a5560;--nab:#e8ecef}
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f0;color:var(--ink);font:15px/1.5 "Schibsted Grotesk",system-ui,sans-serif}
+.page{max-width:1240px;margin:0 auto;padding:28px 20px 60px;display:grid;gap:28px}
+.card{background:#fff;border-radius:10px;padding:28px 32px;box-shadow:0 1px 2px rgb(0 0 0/.06),0 6px 24px rgb(0 0 0/.05)}
+.head{background:var(--em);color:#fff}
+.head h1{font-size:40px;line-height:1.05;margin:0 0 10px;font-weight:800}
+.head p{margin:0;max-width:80ch;opacity:.95}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-size:14px}
+.meta b{font-weight:600}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px;font-weight:800}
+h3{font-size:17px;margin:22px 0 8px}
+.lead{color:var(--mut);margin:0 0 18px;max-width:90ch}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:#f4f7f5;text-align:left;font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.id{font-weight:700;white-space:nowrap}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cat td{background:var(--em2);font-weight:700;color:#065f3e;padding:6px 10px}
+.b{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.ok{background:var(--okb);color:var(--ok)}.warn{background:var(--warnb);color:var(--warn)}.bad{background:var(--badb);color:var(--bad)}.na{background:var(--nab);color:var(--na)}
+.alert{background:var(--pk);color:#4a1020;border-radius:8px;padding:12px 16px;margin:0 0 18px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:6px 0 4px}
+.tile{border-radius:10px;padding:14px 16px}
+.tile .n{font-size:40px;font-weight:800;line-height:1}
+.tile .l{font-weight:600;margin-top:4px}
+.tile .s{font-size:12.5px;opacity:.85;margin-top:4px}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:16px 0 4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+code{background:#f1f4f2;padding:1px 5px;border-radius:4px}
+pre{background:#14181a;color:#e8f2ec;padding:12px 14px;border-radius:8px;overflow-x:auto;margin:8px 0}
+ol,ul{margin:6px 0;padding-left:22px}li{margin:3px 0}
+.sign td{height:44px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:8px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .n{font-size:30px;font-weight:800;line-height:1.05}
+.kpi .l{color:var(--mut);font-size:13px}
+.timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:10px 0 6px}
+.timeline div{border-top:4px solid var(--em);padding:10px 12px 0 0}
+.timeline b{display:block;font-size:15px}
+.timeline span{color:var(--mut);font-size:13px}
+footer{color:var(--mut);font-size:13px;text-align:center}
+@media(max-width:800px){.tiles,.kpis,.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.card{padding:20px}.wrapt{overflow-x:auto}}
+@media print{body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="card head">
+<h1>Sistema Ferretería Five Stick: requisitos no funcionales, respaldos y pruebas</h1>
+<p>Esta matriz propone requisitos no funcionales con metas medibles, que todavía hay que acordar con los usuarios. También reúne el plan de respaldos y los resultados de las pruebas ejecutadas sobre el código actual.</p>
+<div class="meta"><span><b>Versión</b> 0.1 (propuesta)</span><span><b>Fecha</b> 4 de diciembre de 2026</span><span><b>Commit</b> 9490068</span><span><b>Stack</b> React + Vite · NestJS · Prisma · PostgreSQL</span></div>
+</header>
+
+<!-- ============ 1. MATRIZ ============ -->
+<section class="card">
+<h2>1. Matriz de requisitos no funcionales</h2>
+<p class="lead">Son 24 requisitos agrupados por característica de calidad (ISO/IEC 25010). Volumen de referencia: 1.000 productos, 2.000 clientes, 10.000 ventas y 10 usuarios simultáneos. p95 = el 95 % de las operaciones termina dentro de ese tiempo. Prioridad: M = obligatorio, D = deseable.</p>
+<div class="alert"><b>Estado del acuerdo: pendiente.</b> Ni el Excel de historias ni Jira registran requisitos no funcionales. Estas metas son una propuesta y quedan acordadas cuando el dueño o el Administrador de Five Stick firmen la sección 2.</div>
+
+<div class="tiles">
+<div class="tile" style="background:var(--okb);color:var(--ok)"><div class="n">8</div><div class="l">Cumple</div><div class="s">RNF-04, 05, 06, 08, 09, 15, 21, 22</div></div>
+<div class="tile" style="background:var(--warnb);color:var(--warn)"><div class="n">7</div><div class="l">Parcial</div><div class="s">RNF-11, 12, 14, 16, 17, 18, 23</div></div>
+<div class="tile" style="background:var(--badb);color:var(--bad)"><div class="n">4</div><div class="l">No cumple</div><div class="s">RNF-07, 10, 13, 19</div></div>
+<div class="tile" style="background:var(--nab);color:var(--na)"><div class="n">5</div><div class="l">Sin medir</div><div class="s">RNF-01, 02, 03, 20, 24</div></div>
+</div>
+<div class="bar"><span style="width:33.3%;background:var(--ok)"></span><span style="width:29.2%;background:#e0a100"></span><span style="width:16.7%;background:var(--bad)"></span><span style="width:20.8%;background:#9aa6ae"></span></div>
+
+<div class="wrapt">
+<table>
+<thead><tr><th>ID</th><th>Requisito</th><th>Meta medible</th><th>Verificación</th><th>Prior.</th><th>Estado y evidencia</th></tr></thead>
+<tbody>
+<tr class="cat"><td colspan="6">Rendimiento (eficiencia de desempeño)</td></tr>
+<tr><td class="id">RNF-01</td><td>Respuesta de consultas (productos, clientes, pedidos, historial)</td><td>p95 ≤ 1 s con el volumen de referencia</td><td>Prueba de carga con PostgreSQL poblada</td><td>M</td><td><span class="b na">Sin medir</span> No había base de datos disponible. Riesgo: los listados no tienen paginación</td></tr>
+<tr><td class="id">RNF-02</td><td>Registrar venta, pago o recepción</td><td>p95 ≤ 2 s con 10 usuarios simultáneos</td><td>Carga sobre <code>POST /sales</code> y <code>/payments</code></td><td>M</td><td><span class="b na">Sin medir</span></td></tr>
+<tr><td class="id">RNF-03</td><td>Reporte mensual de ventas e inventario</td><td>≤ 5 s para un mes con 1.000 ventas</td><td>Cronometrar <code>GET /reports/*</code></td><td>D</td><td><span class="b na">Sin medir</span></td></tr>
+<tr><td class="id">RNF-04</td><td>Carga inicial de la web</td><td>JS ≤ 200 KB comprimido; interfaz usable en ≤ 3 s en 4G</td><td>Tamaño del build y Lighthouse móvil</td><td>M</td><td><span class="b ok">Cumple</span> JS de 141 KB gzip</td></tr>
+<tr><td class="id">RNF-05</td><td>Capacidad del servidor de aplicación</td><td>≥ 100 req/s sin errores con 20 conexiones</td><td>Carga sobre endpoints sin base de datos</td><td>D</td><td><span class="b ok">Cumple</span> 6.891 req/s, p95 de 6,4 ms</td></tr>
+<tr class="cat"><td colspan="6">Seguridad</td></tr>
+<tr><td class="id">RNF-06</td><td>Autenticación obligatoria</td><td>100 % de los endpoints de negocio → 401 sin token válido</td><td>Pruebas S1–S5</td><td>M</td><td><span class="b ok">Cumple</span> 5/5 casos</td></tr>
+<tr><td class="id">RNF-07</td><td>Autorización por rol</td><td>0 accesos fuera del rol asignado</td><td>Pruebas S6–S11</td><td>M</td><td><span class="b bad">No cumple</span> <code>GET /payments</code> y <code>GET /sales</code> están abiertos a todos los roles; HU-V09 y HU-V10 son del Administrador</td></tr>
+<tr><td class="id">RNF-08</td><td>Almacenamiento de contraseñas</td><td>≥ 12 caracteres; scrypt con sal única; nunca en texto plano</td><td>Revisión de <code>auth.ts</code></td><td>M</td><td><span class="b ok">Cumple</span></td></tr>
+<tr><td class="id">RNF-09</td><td>Duración de la sesión</td><td>Acceso de 15 min; refresh rotatorio de ≤ 30 días; el cierre de sesión lo revoca</td><td>Revisión de código</td><td>M</td><td><span class="b ok">Cumple</span> A acordar si 30 días es aceptable en equipos compartidos</td></tr>
+<tr><td class="id">RNF-10</td><td>Protección contra fuerza bruta</td><td>Bloqueo o 429 tras 5 intentos fallidos en 15 min</td><td>Prueba S16</td><td>M</td><td><span class="b bad">No cumple</span> No hay límite de intentos</td></tr>
+<tr><td class="id">RNF-11</td><td>Cifrado en tránsito</td><td>100 % del tráfico por HTTPS; HSTS ≥ 6 meses</td><td>Cabeceras en producción</td><td>M</td><td><span class="b warn">Parcial</span> Sin despliegue todavía; la API no envía HSTS</td></tr>
+<tr><td class="id">RNF-12</td><td>Superficie expuesta</td><td>Swagger protegido en producción; sin <code>X-Powered-By</code>; CORS solo para el origen propio</td><td>Pruebas S12–S14</td><td>D</td><td><span class="b warn">Parcial</span> El CORS cumple; Swagger es público y se expone <code>X-Powered-By</code></td></tr>
+<tr><td class="id">RNF-13</td><td>Dependencias seguras</td><td>0 vulnerabilidades altas o críticas</td><td><code>npm audit</code> en cada entrega</td><td>M</td><td><span class="b bad">No cumple</span> 1 crítica y 3 altas</td></tr>
+<tr><td class="id">RNF-14</td><td>Trazabilidad de operaciones</td><td>100 % de stock, ventas, pagos y notas con responsable y fecha; nota firmada inmutable</td><td>Revisión del esquema y la API</td><td>M</td><td><span class="b warn">Parcial</span> Los pagos no guardan responsable; una nota firmada se puede sobrescribir</td></tr>
+<tr><td class="id">RNF-15</td><td>Manejo de secretos</td><td>0 secretos en Git; la API no arranca con un <code>JWT_SECRET</code> débil</td><td>Revisión de <code>.gitignore</code> y del arranque</td><td>M</td><td><span class="b ok">Cumple</span></td></tr>
+<tr class="cat"><td colspan="6">Fiabilidad e integridad</td></tr>
+<tr><td class="id">RNF-16</td><td>El stock nunca queda negativo</td><td>0 casos de stock &lt; 0 en 50 ventas simultáneas de la última unidad</td><td>Prueba de concurrencia con base real</td><td>M</td><td><span class="b warn">Parcial</span> Diseño correcto (transacción Serializable), pero no probado</td></tr>
+<tr><td class="id">RNF-17</td><td>Consistencia de venta, pago y saldo</td><td>Pagos ≤ total; saldo exacto a 2 decimales</td><td>Pruebas unitarias del servicio</td><td>M</td><td><span class="b warn">Parcial</span> Rechaza el sobrepago, pero suma con coma flotante</td></tr>
+<tr><td class="id">RNF-18</td><td>Disponibilidad</td><td>≥ 99 % mensual en horario de atención</td><td>Monitor externo de <code>/api/health</code></td><td>D</td><td><span class="b warn">Parcial</span> El health check no verifica la base de datos</td></tr>
+<tr><td class="id">RNF-19</td><td>Recuperación ante pérdida de datos</td><td>RPO ≤ 24 h · RTO ≤ 4 h · restauración probada cada mes</td><td>Plan de respaldos (sección 3)</td><td>M</td><td><span class="b bad">No cumple</span> No existen respaldos</td></tr>
+<tr class="cat"><td colspan="6">Usabilidad, compatibilidad y mantenibilidad</td></tr>
+<tr><td class="id">RNF-20</td><td>Plataformas soportadas</td><td>2 últimas versiones de Chrome y Edge (escritorio y Android); PWA instalable</td><td>Prueba en dispositivos</td><td>M</td><td><span class="b na">Sin medir</span> Manifest y service worker generados</td></tr>
+<tr><td class="id">RNF-21</td><td>Operación sin conexión segura</td><td>0 ventas o pagos guardados sin confirmación del servidor</td><td>Prueba con la red desactivada</td><td>M</td><td><span class="b ok">Cumple</span> Por diseño en <code>api.ts</code></td></tr>
+<tr><td class="id">RNF-22</td><td>Idioma y mensajes</td><td>100 % de la interfaz y de los errores en español</td><td>Revisión de pantallas</td><td>M</td><td><span class="b ok">Cumple</span></td></tr>
+<tr><td class="id">RNF-23</td><td>Calidad del código</td><td>typecheck y build sin errores; cobertura ≥ 60 % en ventas y autenticación</td><td>CI: typecheck, build y test</td><td>M</td><td><span class="b warn">Parcial</span> Compila sin errores; 4 pruebas, solo del módulo de clientes</td></tr>
+<tr><td class="id">RNF-24</td><td>Portabilidad del despliegue</td><td>Entorno nuevo en ≤ 30 min siguiendo el README</td><td>Ensayo en un equipo limpio</td><td>D</td><td><span class="b na">Sin medir</span> Docker, Render y Vercel preparados</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- ============ 2. ACUERDO ============ -->
+<section class="card">
+<h2>2. Validación con usuarios</h2>
+<p class="lead">Preguntas para cerrar las metas con Five Stick y la tabla de conformidad.</p>
+<div class="two">
+<div>
+<h3>Preguntas abiertas</h3>
+<ol>
+<li>¿Cuántas personas usan el sistema a la vez en el día de más venta? <span style="color:var(--mut)">(RNF-01, 02)</span></li>
+<li>¿Cuántas horas de ventas pueden perder como máximo, y cuánto tiempo pueden estar sin sistema? <span style="color:var(--mut)">(RNF-19)</span></li>
+<li>¿El Promotor y el Encargado pueden ver el historial y las cobranzas de todos, solo lo suyo, o nada? <span style="color:var(--mut)">(RNF-07)</span></li>
+<li>¿Las computadoras de la tienda son compartidas? <span style="color:var(--mut)">(RNF-09)</span></li>
+<li>¿Qué horario de atención debe cubrir la disponibilidad del 99 %? <span style="color:var(--mut)">(RNF-18)</span></li>
+</ol>
+</div>
+<div>
+<h3>Conformidad</h3>
+<table class="sign">
+<thead><tr><th>Rol</th><th>Nombre</th><th>Fecha</th><th>Firma</th></tr></thead>
+<tbody>
+<tr><td>Dueño / Administrador</td><td></td><td></td><td></td></tr>
+<tr><td>Representante de Promotores</td><td></td><td></td><td></td></tr>
+<tr><td>Representante de Encargados</td><td></td><td></td><td></td></tr>
+<tr><td>Scrum Master</td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- ============ 3. RESPALDOS ============ -->
+<section class="card">
+<h2>3. Plan de respaldos y recuperación</h2>
+<p class="lead">La única información con estado es la base PostgreSQL: Docker en desarrollo y Supabase en producción. El frontend y la API se reconstruyen desde Git.</p>
+<div class="alert"><b>Situación actual: no existe ningún respaldo.</b> Además, el despliegue en Render ejecuta <code>prisma migrate deploy</code> sin respaldar antes.</div>
+
+<div class="kpis">
+<div class="kpi"><div class="n">≤ 24 h</div><div class="l">RPO: pérdida máxima de datos</div></div>
+<div class="kpi"><div class="n">≤ 4 h</div><div class="l">RTO: tiempo máximo sin sistema</div></div>
+<div class="kpi"><div class="n">23:00</div><div class="l">Respaldo diario, después del cierre</div></div>
+<div class="kpi"><div class="n">1 / mes</div><div class="l">Prueba de restauración</div></div>
+</div>
+
+<div class="two">
+<div>
+<h3>Frecuencia y retención</h3>
+<table>
+<thead><tr><th>Tipo</th><th>Cuándo</th><th class="num">Copias</th><th>Ubicación</th></tr></thead>
+<tbody>
+<tr><td>Diario</td><td>Todos los días, 23:00</td><td class="num">7</td><td>Servidor y copia externa</td></tr>
+<tr><td>Semanal</td><td>Domingo, 23:00</td><td class="num">4</td><td>Copia externa</td></tr>
+<tr><td>Mensual</td><td>Último día del mes</td><td class="num">12</td><td>Copia externa</td></tr>
+<tr><td>Antes de migrar</td><td>Antes de cada cambio en la base</td><td class="num">1</td><td>Copia externa</td></tr>
+</tbody>
+</table>
+<p style="margin:10px 0 0"><b>Regla 3-2-1:</b> 3 copias, en 2 medios distintos y 1 fuera del proveedor. Los dumps se cifran (7z o gpg) y la clave queda en el gestor de contraseñas del Administrador.</p>
+</div>
+<div>
+<h3>Qué se respalda</h3>
+<table>
+<thead><tr><th>Elemento</th><th>Cómo</th></tr></thead>
+<tbody>
+<tr><td>Base de datos (ventas, pagos, stock, usuarios)</td><td><code>pg_dump</code> diario + respaldo del proveedor</td></tr>
+<tr><td>Secretos (<code>JWT_SECRET</code>, <code>DATABASE_URL</code>)</td><td>Gestor de contraseñas, nunca junto al dump</td></tr>
+<tr><td>Código y migraciones</td><td>Repositorio en GitHub</td></tr>
+<tr><td>Excel de historias y modelo EA</td><td>Carpeta compartida (hoy solo están en una PC)</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<h3>Procedimiento de respaldo</h3>
+<pre># Local (Docker)
+docker compose exec -T postgres pg_dump -U postgres -d ferreteria -Fc &gt; ferreteria_AAAAMMDD.dump
+# Producción (Supabase, conexión directa)
+pg_dump "$DIRECT_URL" -Fc --no-owner --no-acl -f ferreteria_AAAAMMDD.dump
+# Verificación
+pg_restore --list ferreteria_AAAAMMDD.dump</pre>
+
+<h3>Procedimiento de restauración</h3>
+<div class="timeline">
+<div><b>1. Detener</b><span>Poner la API en mantenimiento para cortar las escrituras</span></div>
+<div><b>2. Restaurar</b><span>En una base nueva con <code>pg_restore</code>, nunca encima de la original</span></div>
+<div><b>3. Validar</b><span>Conteo de ventas, total del mes, suma de stock y último movimiento</span></div>
+<div><b>4. Reanudar</b><span>Apuntar la API a la base nueva y cargar las notas en papel posteriores</span></div>
+</div>
+</section>
+
+<!-- ============ 4. PRUEBAS ============ -->
+<section class="card">
+<h2>4. Resultados de pruebas</h2>
+<p class="lead">Ejecución del 4/12/2026 en Windows 11 con Node.js 24.16.0. La API corrió en local <b>sin base de datos</b> (Docker no estaba activo), así que esta ejecución valida la compilación, las pruebas unitarias, la seguridad y el rendimiento HTTP. Los flujos con datos quedan pendientes.</p>
+
+<div class="kpis">
+<div class="kpi"><div class="n" style="color:var(--ok)">0</div><div class="l">Errores de tipos y build</div></div>
+<div class="kpi"><div class="n" style="color:var(--ok)">4/4</div><div class="l">Pruebas unitarias aprobadas</div></div>
+<div class="kpi"><div class="n">11/16</div><div class="l">Casos de seguridad aprobados (2 fallas, 3 advertencias)</div></div>
+<div class="kpi"><div class="n" style="color:var(--bad)">4</div><div class="l">Vulnerabilidades (1 crítica, 3 altas)</div></div>
+</div>
+
+<div class="two">
+<div>
+<h3>Compilación y pruebas automatizadas</h3>
+<table>
+<thead><tr><th>Prueba</th><th>Resultado</th></tr></thead>
+<tbody>
+<tr><td><code>npm run typecheck</code></td><td><span class="b ok">OK</span> 0 errores</td></tr>
+<tr><td><code>npm run build</code></td><td><span class="b ok">OK</span> 3,3 s</td></tr>
+<tr><td>Pruebas de la API</td><td><span class="b ok">2/2</span> Vitest las cuenta dos veces por la copia en <code>dist/</code></td></tr>
+<tr><td>Pruebas de la web</td><td><span class="b ok">2/2</span></td></tr>
+<tr><td><code>npm audit</code></td><td><span class="b bad">Falla</span> cross-spawn (crítica); prisma, @prisma/config y effect (altas)</td></tr>
+</tbody>
+</table>
+<p style="margin:8px 0 0;color:var(--mut);font-size:13.5px">Las 4 pruebas cubren solo el módulo de clientes. Ventas, pagos, stock y autenticación no tienen pruebas.</p>
+
+<h3>Rendimiento HTTP</h3>
+<table>
+<thead><tr><th>Medición</th><th class="num">p50</th><th class="num">p95</th><th class="num">req/s</th></tr></thead>
+<tbody>
+<tr><td><code>GET /health</code> (2.000 × 20 conexiones)</td><td class="num">2,1 ms</td><td class="num">6,4 ms</td><td class="num">6.891</td></tr>
+<tr><td>Rechazo sin token (2.000 × 20)</td><td class="num">1,6 ms</td><td class="num">4,6 ms</td><td class="num">9.520</td></tr>
+<tr><td>Verificación de contraseña (scrypt)</td><td class="num">22,8 ms</td><td class="num">40,7 ms</td><td class="num">—</td></tr>
+<tr><td>Bundle JS de la web</td><td class="num" colspan="3">463 KB · 141 KB gzip</td></tr>
+</tbody>
+</table>
+</div>
+<div>
+<h3>Casos de seguridad</h3>
+<table>
+<thead><tr><th>#</th><th>Caso</th><th>Esperado</th><th>Obtenido</th></tr></thead>
+<tbody>
+<tr><td>S1</td><td>Sin token</td><td>401</td><td><span class="b ok">401</span></td></tr>
+<tr><td>S2</td><td>Token firmado con otra clave</td><td>401</td><td><span class="b ok">401</span></td></tr>
+<tr><td>S3</td><td>Token <code>alg: none</code></td><td>401</td><td><span class="b ok">401</span></td></tr>
+<tr><td>S4</td><td>Token vencido</td><td>401</td><td><span class="b ok">401</span></td></tr>
+<tr><td>S5</td><td>Refresh usado como acceso</td><td>401</td><td><span class="b ok">401</span></td></tr>
+<tr><td>S6</td><td>Promotor → reportes</td><td>403</td><td><span class="b ok">403</span></td></tr>
+<tr><td>S7</td><td>Promotor → usuarios</td><td>403</td><td><span class="b ok">403</span></td></tr>
+<tr><td>S8</td><td>Promotor → crear producto</td><td>403</td><td><span class="b ok">403</span></td></tr>
+<tr><td>S9</td><td>Promotor → ajustar stock</td><td>403</td><td><span class="b ok">403</span></td></tr>
+<tr><td>S10</td><td>Promotor → pedidos de compra</td><td>403</td><td><span class="b ok">403</span></td></tr>
+<tr><td>S11</td><td>Promotor → cobranzas</td><td>403</td><td><span class="b bad">Acceso permitido</span></td></tr>
+<tr><td>S12</td><td>Cabeceras de seguridad</td><td>Completas</td><td><span class="b warn">Sin HSTS</span></td></tr>
+<tr><td>S13</td><td>CORS desde origen ajeno</td><td>Bloqueado</td><td><span class="b ok">Bloqueado</span></td></tr>
+<tr><td>S14</td><td>Swagger en <code>/api/docs</code></td><td>Protegido</td><td><span class="b warn">Público</span></td></tr>
+<tr><td>S15</td><td>Login con un cuerpo de 200 KB</td><td>Rechazo</td><td><span class="b ok">413</span></td></tr>
+<tr><td>S16</td><td>30 logins fallidos seguidos</td><td>429</td><td><span class="b bad">Sin límite</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<h3>Hallazgos de la revisión de código</h3>
+<table>
+<thead><tr><th>Severidad</th><th>Hallazgo</th><th>Ubicación</th></tr></thead>
+<tbody>
+<tr><td><span class="b bad">Alta</span></td><td>Cualquier rol consulta todas las cobranzas y el historial de ventas</td><td><code>business.controller.ts:23,27</code></td></tr>
+<tr><td><span class="b bad">Alta</span></td><td>Sin protección contra fuerza bruta en el login</td><td><code>auth.controller.ts</code></td></tr>
+<tr><td><span class="b warn">Media</span></td><td>Una nota de venta firmada se puede sobrescribir o "desfirmar"</td><td><code>createSalesNote</code></td></tr>
+<tr><td><span class="b warn">Media</span></td><td>Los pagos no guardan quién los registró</td><td>modelo <code>Payment</code></td></tr>
+<tr><td><span class="b warn">Media</span></td><td><code>/health</code> responde "ok" aunque la base esté caída</td><td><code>health.controller.ts</code></td></tr>
+<tr><td><span class="b na">Baja</span></td><td>Saldos calculados con coma flotante en vez de Decimal</td><td><code>listSales</code>, <code>createPayment</code></td></tr>
+<tr><td><span class="b na">Baja</span></td><td>Las sesiones vencidas nunca se eliminan</td><td><code>auth.ts</code></td></tr>
+</tbody>
+</table>
+
+<h3>Pendientes de ejecutar</h3>
+<table>
+<thead><tr><th>Prueba</th><th>Requisito</th><th>Qué falta</th></tr></thead>
+<tbody>
+<tr><td>Flujos funcionales de las 20 historias</td><td>Criterios de aceptación</td><td>Base PostgreSQL activa</td></tr>
+<tr><td>Carga con datos reales</td><td>RNF-01, 02, 03</td><td>Base poblada con el volumen de referencia</td></tr>
+<tr><td>50 ventas simultáneas de la última unidad</td><td>RNF-16</td><td>Base activa</td></tr>
+<tr><td>Restauración de un respaldo</td><td>RNF-19</td><td>Primer respaldo configurado</td></tr>
+<tr><td>Lighthouse y PWA en dispositivos</td><td>RNF-04, 20</td><td>Web desplegada</td></tr>
+</tbody>
+</table>
+</section>
+
+<footer>Sistema Ferretería Five Stick · Equipo Tigres · Detalle completo en docs/REQUISITOS-NO-FUNCIONALES.md, PLAN-RESPALDOS.md y RESULTADOS-PRUEBAS.md</footer>
+</div>
+</body>
+</html>
