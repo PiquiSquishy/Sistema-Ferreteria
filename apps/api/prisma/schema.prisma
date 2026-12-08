@@ -51,6 +51,7 @@ model User {
   sales        Sale[]
   receipts     GoodsReceipt[]
   movements    StockMovement[]
+  payments     Payment[]
 }
 
 model Session {
@@ -60,6 +61,8 @@ model Session {
   createdAt DateTime @default(now())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
 }
 
 model Customer {
@@ -144,6 +147,10 @@ model Sale {
   items         SaleItem[]
   payments      Payment[]
   note          SalesNote?
+
+  @@index([createdAt])
+  @@index([customerId])
+  @@index([responsibleId])
 }
 
 model SaleItem {
@@ -166,12 +173,17 @@ model SalesNote {
 }
 
 model Payment {
-  id     String        @id @default(cuid())
-  amount Decimal       @db.Decimal(12, 2)
-  method PaymentMethod @default(CASH)
-  paidAt DateTime      @default(now())
-  saleId String
-  sale   Sale          @relation(fields: [saleId], references: [id])
+  id             String        @id @default(cuid())
+  amount         Decimal       @db.Decimal(12, 2)
+  method         PaymentMethod @default(CASH)
+  paidAt         DateTime      @default(now())
+  saleId         String
+  sale           Sale          @relation(fields: [saleId], references: [id])
+  registeredById String?
+  registeredBy   User?         @relation(fields: [registeredById], references: [id])
+
+  @@index([saleId])
+  @@index([paidAt])
 }
 
 model PurchaseOrder {
@@ -242,4 +254,7 @@ model StockMovement {
   product       Product           @relation(fields: [productId], references: [id])
   responsibleId String
   responsible   User              @relation(fields: [responsibleId], references: [id])
+
+  @@index([productId, createdAt])
+  @@index([createdAt])
 }

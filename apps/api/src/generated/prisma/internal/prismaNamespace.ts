@@ -1863,7 +1863,8 @@ export const PaymentScalarFieldEnum = {
   amount: 'amount',
   method: 'method',
   paidAt: 'paidAt',
-  saleId: 'saleId'
+  saleId: 'saleId',
+  registeredById: 'registeredById'
 } as const
 
 export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]

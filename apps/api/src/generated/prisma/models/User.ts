@@ -202,6 +202,7 @@ export type UserWhereInput = {
   sales?: Prisma.SaleListRelationFilter
   receipts?: Prisma.GoodsReceiptListRelationFilter
   movements?: Prisma.StockMovementListRelationFilter
+  payments?: Prisma.PaymentListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -216,6 +217,7 @@ export type UserOrderByWithRelationInput = {
   sales?: Prisma.SaleOrderByRelationAggregateInput
   receipts?: Prisma.GoodsReceiptOrderByRelationAggregateInput
   movements?: Prisma.StockMovementOrderByRelationAggregateInput
+  payments?: Prisma.PaymentOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -233,6 +235,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   sales?: Prisma.SaleListRelationFilter
   receipts?: Prisma.GoodsReceiptListRelationFilter
   movements?: Prisma.StockMovementListRelationFilter
+  payments?: Prisma.PaymentListRelationFilter
 }, "id" | "username">
 
 export type UserOrderByWithAggregationInput = {
@@ -273,6 +276,7 @@ export type UserCreateInput = {
   sales?: Prisma.SaleCreateNestedManyWithoutResponsibleInput
   receipts?: Prisma.GoodsReceiptCreateNestedManyWithoutReceivedByInput
   movements?: Prisma.StockMovementCreateNestedManyWithoutResponsibleInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutRegisteredByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -287,6 +291,7 @@ export type UserUncheckedCreateInput = {
   sales?: Prisma.SaleUncheckedCreateNestedManyWithoutResponsibleInput
   receipts?: Prisma.GoodsReceiptUncheckedCreateNestedManyWithoutReceivedByInput
   movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutResponsibleInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRegisteredByInput
 }
 
 export type UserUpdateInput = {
@@ -301,6 +306,7 @@ export type UserUpdateInput = {
   sales?: Prisma.SaleUpdateManyWithoutResponsibleNestedInput
   receipts?: Prisma.GoodsReceiptUpdateManyWithoutReceivedByNestedInput
   movements?: Prisma.StockMovementUpdateManyWithoutResponsibleNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutRegisteredByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -315,6 +321,7 @@ export type UserUncheckedUpdateInput = {
   sales?: Prisma.SaleUncheckedUpdateManyWithoutResponsibleNestedInput
   receipts?: Prisma.GoodsReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
   movements?: Prisma.StockMovementUncheckedUpdateManyWithoutResponsibleNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutRegisteredByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -382,6 +389,11 @@ export type UserScalarRelationFilter = {
   isNot?: Prisma.UserWhereInput
 }
 
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
+}
+
 export type StringFieldUpdateOperationsInput = {
   set?: string
 }
@@ -426,6 +438,22 @@ export type UserUpdateOneRequiredWithoutSalesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSalesInput, Prisma.UserUpdateWithoutSalesInput>, Prisma.UserUncheckedUpdateWithoutSalesInput>
 }
 
+export type UserCreateNestedOneWithoutPaymentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPaymentsInput, Prisma.UserUncheckedCreateWithoutPaymentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPaymentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutPaymentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPaymentsInput, Prisma.UserUncheckedCreateWithoutPaymentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPaymentsInput
+  upsert?: Prisma.UserUpsertWithoutPaymentsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPaymentsInput, Prisma.UserUpdateWithoutPaymentsInput>, Prisma.UserUncheckedUpdateWithoutPaymentsInput>
+}
+
 export type UserCreateNestedOneWithoutReceiptsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutReceiptsInput, Prisma.UserUncheckedCreateWithoutReceiptsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutReceiptsInput
@@ -465,6 +493,7 @@ export type UserCreateWithoutSessionsInput = {
   sales?: Prisma.SaleCreateNestedManyWithoutResponsibleInput
   receipts?: Prisma.GoodsReceiptCreateNestedManyWithoutReceivedByInput
   movements?: Prisma.StockMovementCreateNestedManyWithoutResponsibleInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutRegisteredByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -478,6 +507,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   sales?: Prisma.SaleUncheckedCreateNestedManyWithoutResponsibleInput
   receipts?: Prisma.GoodsReceiptUncheckedCreateNestedManyWithoutReceivedByInput
   movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutResponsibleInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRegisteredByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -507,6 +537,7 @@ export type UserUpdateWithoutSessionsInput = {
   sales?: Prisma.SaleUpdateManyWithoutResponsibleNestedInput
   receipts?: Prisma.GoodsReceiptUpdateManyWithoutReceivedByNestedInput
   movements?: Prisma.StockMovementUpdateManyWithoutResponsibleNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutRegisteredByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -520,6 +551,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   sales?: Prisma.SaleUncheckedUpdateManyWithoutResponsibleNestedInput
   receipts?: Prisma.GoodsReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
   movements?: Prisma.StockMovementUncheckedUpdateManyWithoutResponsibleNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutRegisteredByNestedInput
 }
 
 export type UserCreateWithoutSalesInput = {
@@ -533,6 +565,7 @@ export type UserCreateWithoutSalesInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   receipts?: Prisma.GoodsReceiptCreateNestedManyWithoutReceivedByInput
   movements?: Prisma.StockMovementCreateNestedManyWithoutResponsibleInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutRegisteredByInput
 }
 
 export type UserUncheckedCreateWithoutSalesInput = {
@@ -546,6 +579,7 @@ export type UserUncheckedCreateWithoutSalesInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   receipts?: Prisma.GoodsReceiptUncheckedCreateNestedManyWithoutReceivedByInput
   movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutResponsibleInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRegisteredByInput
 }
 
 export type UserCreateOrConnectWithoutSalesInput = {
@@ -575,6 +609,7 @@ export type UserUpdateWithoutSalesInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   receipts?: Prisma.GoodsReceiptUpdateManyWithoutReceivedByNestedInput
   movements?: Prisma.StockMovementUpdateManyWithoutResponsibleNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutRegisteredByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSalesInput = {
@@ -586,6 +621,79 @@ export type UserUncheckedUpdateWithoutSalesInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  receipts?: Prisma.GoodsReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  movements?: Prisma.StockMovementUncheckedUpdateManyWithoutResponsibleNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutRegisteredByNestedInput
+}
+
+export type UserCreateWithoutPaymentsInput = {
+  id?: string
+  username: string
+  displayName: string
+  passwordHash: string
+  role?: $Enums.Role
+  active?: boolean
+  createdAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  sales?: Prisma.SaleCreateNestedManyWithoutResponsibleInput
+  receipts?: Prisma.GoodsReceiptCreateNestedManyWithoutReceivedByInput
+  movements?: Prisma.StockMovementCreateNestedManyWithoutResponsibleInput
+}
+
+export type UserUncheckedCreateWithoutPaymentsInput = {
+  id?: string
+  username: string
+  displayName: string
+  passwordHash: string
+  role?: $Enums.Role
+  active?: boolean
+  createdAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  sales?: Prisma.SaleUncheckedCreateNestedManyWithoutResponsibleInput
+  receipts?: Prisma.GoodsReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutResponsibleInput
+}
+
+export type UserCreateOrConnectWithoutPaymentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPaymentsInput, Prisma.UserUncheckedCreateWithoutPaymentsInput>
+}
+
+export type UserUpsertWithoutPaymentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPaymentsInput, Prisma.UserUncheckedUpdateWithoutPaymentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPaymentsInput, Prisma.UserUncheckedCreateWithoutPaymentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPaymentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPaymentsInput, Prisma.UserUncheckedUpdateWithoutPaymentsInput>
+}
+
+export type UserUpdateWithoutPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  sales?: Prisma.SaleUpdateManyWithoutResponsibleNestedInput
+  receipts?: Prisma.GoodsReceiptUpdateManyWithoutReceivedByNestedInput
+  movements?: Prisma.StockMovementUpdateManyWithoutResponsibleNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  sales?: Prisma.SaleUncheckedUpdateManyWithoutResponsibleNestedInput
   receipts?: Prisma.GoodsReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
   movements?: Prisma.StockMovementUncheckedUpdateManyWithoutResponsibleNestedInput
 }
@@ -601,6 +709,7 @@ export type UserCreateWithoutReceiptsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   sales?: Prisma.SaleCreateNestedManyWithoutResponsibleInput
   movements?: Prisma.StockMovementCreateNestedManyWithoutResponsibleInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutRegisteredByInput
 }
 
 export type UserUncheckedCreateWithoutReceiptsInput = {
@@ -614,6 +723,7 @@ export type UserUncheckedCreateWithoutReceiptsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   sales?: Prisma.SaleUncheckedCreateNestedManyWithoutResponsibleInput
   movements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutResponsibleInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRegisteredByInput
 }
 
 export type UserCreateOrConnectWithoutReceiptsInput = {
@@ -643,6 +753,7 @@ export type UserUpdateWithoutReceiptsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   sales?: Prisma.SaleUpdateManyWithoutResponsibleNestedInput
   movements?: Prisma.StockMovementUpdateManyWithoutResponsibleNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutRegisteredByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReceiptsInput = {
@@ -656,6 +767,7 @@ export type UserUncheckedUpdateWithoutReceiptsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   sales?: Prisma.SaleUncheckedUpdateManyWithoutResponsibleNestedInput
   movements?: Prisma.StockMovementUncheckedUpdateManyWithoutResponsibleNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutRegisteredByNestedInput
 }
 
 export type UserCreateWithoutMovementsInput = {
@@ -669,6 +781,7 @@ export type UserCreateWithoutMovementsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   sales?: Prisma.SaleCreateNestedManyWithoutResponsibleInput
   receipts?: Prisma.GoodsReceiptCreateNestedManyWithoutReceivedByInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutRegisteredByInput
 }
 
 export type UserUncheckedCreateWithoutMovementsInput = {
@@ -682,6 +795,7 @@ export type UserUncheckedCreateWithoutMovementsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   sales?: Prisma.SaleUncheckedCreateNestedManyWithoutResponsibleInput
   receipts?: Prisma.GoodsReceiptUncheckedCreateNestedManyWithoutReceivedByInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutRegisteredByInput
 }
 
 export type UserCreateOrConnectWithoutMovementsInput = {
@@ -711,6 +825,7 @@ export type UserUpdateWithoutMovementsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   sales?: Prisma.SaleUpdateManyWithoutResponsibleNestedInput
   receipts?: Prisma.GoodsReceiptUpdateManyWithoutReceivedByNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutRegisteredByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMovementsInput = {
@@ -724,6 +839,7 @@ export type UserUncheckedUpdateWithoutMovementsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   sales?: Prisma.SaleUncheckedUpdateManyWithoutResponsibleNestedInput
   receipts?: Prisma.GoodsReceiptUncheckedUpdateManyWithoutReceivedByNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutRegisteredByNestedInput
 }
 
 
@@ -736,6 +852,7 @@ export type UserCountOutputType = {
   sales: number
   receipts: number
   movements: number
+  payments: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -743,6 +860,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   sales?: boolean | UserCountOutputTypeCountSalesArgs
   receipts?: boolean | UserCountOutputTypeCountReceiptsArgs
   movements?: boolean | UserCountOutputTypeCountMovementsArgs
+  payments?: boolean | UserCountOutputTypeCountPaymentsArgs
 }
 
 /**
@@ -783,6 +901,13 @@ export type UserCountOutputTypeCountMovementsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.StockMovementWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -796,6 +921,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sales?: boolean | Prisma.User$salesArgs<ExtArgs>
   receipts?: boolean | Prisma.User$receiptsArgs<ExtArgs>
   movements?: boolean | Prisma.User$movementsArgs<ExtArgs>
+  payments?: boolean | Prisma.User$paymentsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -835,6 +961,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   sales?: boolean | Prisma.User$salesArgs<ExtArgs>
   receipts?: boolean | Prisma.User$receiptsArgs<ExtArgs>
   movements?: boolean | Prisma.User$movementsArgs<ExtArgs>
+  payments?: boolean | Prisma.User$paymentsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -847,6 +974,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     sales: Prisma.$SalePayload<ExtArgs>[]
     receipts: Prisma.$GoodsReceiptPayload<ExtArgs>[]
     movements: Prisma.$StockMovementPayload<ExtArgs>[]
+    payments: Prisma.$PaymentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1254,6 +1382,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   sales<T extends Prisma.User$salesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$salesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   receipts<T extends Prisma.User$receiptsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$receiptsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GoodsReceiptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   movements<T extends Prisma.User$movementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$movementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  payments<T extends Prisma.User$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1776,6 +1905,30 @@ export type User$movementsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.StockMovementScalarFieldEnum | Prisma.StockMovementScalarFieldEnum[]
+}
+
+/**
+ * User.payments
+ */
+export type User$paymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Payment
+   */
+  select?: Prisma.PaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Payment
+   */
+  omit?: Prisma.PaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentInclude<ExtArgs> | null
+  where?: Prisma.PaymentWhereInput
+  orderBy?: Prisma.PaymentOrderByWithRelationInput | Prisma.PaymentOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
 }
 
 /**

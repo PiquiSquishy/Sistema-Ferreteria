@@ -20,10 +20,12 @@ export class BusinessController {
 
   @Get("orders") orders() { return this.business.listOrders(); }
   @Post("orders") createOrder(@Body() body: Record<string, unknown>) { return this.business.createOrder(body); }
-  @Get("sales") sales(@Query("from") from?: string, @Query("to") to?: string, @Query("customerId") customerId?: string, @Query("responsibleId") responsibleId?: string) { return this.business.listSales({ from, to, customerId, responsibleId }); }
+  @Get("sales") sales(@CurrentUser() user: Principal, @Query("from") from?: string, @Query("to") to?: string, @Query("customerId") customerId?: string, @Query("responsibleId") responsibleId?: string) { return this.business.listSales({ from, to, customerId, responsibleId }, user); }
+  @Get("sales/pending") pendingSales() { return this.business.listPendingSales(); }
   @Post("sales") createSale(@Body() body: Record<string, unknown>, @CurrentUser() user: Principal) { return this.business.createSale(body, user); }
-  @Post("sales/:id/payments") payment(@Param("id") id: string, @Body() body: Record<string, unknown>) { return this.business.createPayment(id, body); }
+  @Post("sales/:id/payments") payment(@Param("id") id: string, @Body() body: Record<string, unknown>, @CurrentUser() user: Principal) { return this.business.createPayment(id, body, user); }
   @Post("sales/:id/note") salesNote(@Param("id") id: string, @Body() body: Record<string, unknown>) { return this.business.createSalesNote(id, body); }
+  @Roles("ADMIN")
   @Get("payments") payments(@Query("customerId") customerId?: string) { return this.business.listPayments(customerId); }
 
   @Roles("ADMIN", "CLERK")

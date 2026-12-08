@@ -10,7 +10,7 @@ const navItems: { to: string; label: string; icon: string; roles: Role[] }[] = [
   { to: "/inventario", label: "Inventario", icon: "▦", roles: ["ADMIN", "PROMOTER", "CLERK"] },
   { to: "/pedidos", label: "Pedidos", icon: "▤", roles: ["ADMIN", "PROMOTER", "CLERK"] },
   { to: "/ventas", label: "Ventas", icon: "↗", roles: ["ADMIN", "PROMOTER", "CLERK"] },
-  { to: "/cobranzas", label: "Cobranzas", icon: "＄", roles: ["ADMIN", "PROMOTER", "CLERK"] },
+  { to: "/cobranzas", label: "Cobranzas", icon: "＄", roles: ["ADMIN"] },
   { to: "/proveedores", label: "Proveedores", icon: "♧", roles: ["ADMIN", "CLERK"] },
   { to: "/compras", label: "Compras", icon: "⇩", roles: ["ADMIN", "CLERK"] },
   { to: "/reportes", label: "Reportes", icon: "▥", roles: ["ADMIN"] },
@@ -38,7 +38,7 @@ function PrivateApp({ user }: { user: User }) {
       <Routes>
         <Route path="/" element={<Navigate to="/inventario" replace />} />
         <Route path="/clientes" element={<CustomersPage />} />
-        {navItems.filter((item) => item.to !== "/clientes").map((item) => <Route key={item.to} path={item.to} element={item.roles.includes(user.role) ? <OperationsPage section={item.to.slice(1)} /> : <Navigate to="/inventario" replace />} />)}
+        {navItems.filter((item) => item.to !== "/clientes").map((item) => <Route key={item.to} path={item.to} element={item.roles.includes(user.role) ? <OperationsPage key={item.to} section={item.to.slice(1)} /> : <Navigate to="/inventario" replace />} />)}
         <Route path="*" element={<Navigate to="/inventario" replace />} />
       </Routes>
     </main>

@@ -1,4 +1,4 @@
-import { BadRequestException, CanActivate, ConflictException, createParamDecorator, ExecutionContext, ForbiddenException, Injectable, SetMetadata, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, CanActivate, ConflictException, createParamDecorator, ExecutionContext, ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException, SetMetadata, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { PrismaService } from "../prisma/prisma.service.js";
@@ -49,13 +49,42 @@ export function passwordMatches(password: string, saved: string) {
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
+/** RNF-10: tras 5 intentos fallidos por usuario e IP, bloquea el inicio de sesión durante 15 minutos. */
+export class LoginThrottle {
+  private readonly failures = new Map<string, { count: number; until: number }>();
+  constructor(private readonly maxAttempts = 5, private readonly windowMs = 15 * 60 * 1000, private readonly now = () => Date.now()) {}
+  assertAllowed(key: string) {
+    const entry = this.failures.get(key);
+    if (!entry) return;
+    if (entry.until <= this.now()) { this.failures.delete(key); return; }
+    if (entry.count >= this.maxAttempts) {
+      const minutes = Math.ceil((entry.until - this.now()) / 60000);
+      throw new HttpException(`Demasiados intentos fallidos. Intenta de nuevo en ${minutes} minuto${minutes === 1 ? "" : "s"}.`, HttpStatus.TOO_MANY_REQUESTS);
+    }
+  }
+  fail(key: string) {
+    const entry = this.failures.get(key);
+    if (!entry || entry.until <= this.now()) this.failures.set(key, { count: 1, until: this.now() + this.windowMs });
+    else entry.count += 1;
+    if (this.failures.size > 10_000) for (const [k, v] of this.failures) if (v.until <= this.now()) this.failures.delete(k);
+  }
+  succeed(key: string) { this.failures.delete(key); }
+}
+
 @Injectable()
 export class AuthService {
+  private readonly throttle = new LoginThrottle();
   constructor(private readonly prisma: PrismaService) {}
 
-  async login(username: string, password: string) {
-    const user = await this.prisma.user.findUnique({ where: { username: username.trim().toLowerCase() } });
-    if (!user || !user.active || !passwordMatches(password, user.passwordHash)) throw new UnauthorizedException("Usuario o contraseña incorrectos.");
+  async login(username: string, password: string, ip = "") {
+    const normalized = String(username ?? "").trim().toLowerCase();
+    const key = `${normalized}|${ip}`;
+    this.throttle.assertAllowed(key);
+    if (!normalized || typeof password !== "string" || !password || password.length > 200) { this.throttle.fail(key); throw new UnauthorizedException("Usuario o contraseña incorrectos."); }
+    const user = await this.prisma.user.findUnique({ where: { username: normalized } });
+    if (!user || !user.active || !passwordMatches(password, user.passwordHash)) { this.throttle.fail(key); throw new UnauthorizedException("Usuario o contraseña incorrectos."); }
+    this.throttle.succeed(key);
+    await this.prisma.session.deleteMany({ where: { expiresAt: { lt: new Date() } } });
     const principal: Principal = { id: user.id, username: user.username, displayName: user.displayName, role: user.role };
     const now = Math.floor(Date.now() / 1000);
     const accessToken = sign({ ...principal, sub: user.id, type: "access", exp: now + ACCESS_SECONDS });
@@ -96,21 +125,55 @@ export class AuthService {
   }
 
   async listUsers() {
-    return this.prisma.user.findMany({ orderBy: { displayName: "asc" }, select: { id: true, username: true, displayName: true, role: true, active: true, createdAt: true } });
+    const users = await this.prisma.user.findMany({ orderBy: { displayName: "asc" }, select: { id: true, username: true, displayName: true, role: true, active: true, createdAt: true, _count: { select: { sales: true, receipts: true, movements: true, payments: true } } } });
+    return users.map(({ _count, ...user }) => ({ ...user, hasHistory: Object.values(_count).some((count) => count > 0) }));
+  }
+
+  /** Verifica que se puede quitar el acceso a `id` sin dejar el sistema sin administradores. */
+  private async assertCanRemove(id: string, actor: Principal) {
+    if (id === actor.id) throw new ConflictException("No puedes desactivar ni eliminar tu propio usuario.");
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException("No se encontró el usuario.");
+    if (user.role === "ADMIN" && user.active && await this.prisma.user.count({ where: { role: "ADMIN", active: true } }) <= 1) throw new ConflictException("Debe quedar al menos un administrador activo.");
+    return user;
+  }
+
+  /** Desactivar conserva el historial del usuario y le quita el acceso de inmediato. */
+  async setActive(id: string, active: boolean, actor: Principal) {
+    if (typeof active !== "boolean") throw new BadRequestException("Indica si el usuario queda activo o desactivado.");
+    if (!active) await this.assertCanRemove(id, actor);
+    else if (!await this.prisma.user.findUnique({ where: { id }, select: { id: true } })) throw new NotFoundException("No se encontró el usuario.");
+    const [user] = await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id }, data: { active }, select: { id: true, username: true, displayName: true, role: true, active: true, createdAt: true } }),
+      ...(active ? [] : [this.prisma.session.deleteMany({ where: { userId: id } })]),
+    ]);
+    return user;
+  }
+
+  /** Solo se elimina un usuario sin operaciones registradas; si tiene historial, se debe desactivar. */
+  async deleteUser(id: string, actor: Principal) {
+    await this.assertCanRemove(id, actor);
+    const used = await this.prisma.user.findUnique({ where: { id }, select: { _count: { select: { sales: true, receipts: true, movements: true, payments: true } } } });
+    if (used && Object.values(used._count).some((count) => count > 0)) throw new ConflictException("Este usuario tiene ventas, cobros o movimientos registrados. Desactívalo para conservar el historial.");
+    await this.prisma.user.delete({ where: { id } });
+    return { success: true };
   }
 }
 
 @Injectable()
 export class AccessGuard implements CanActivate {
-  constructor(private readonly reflector: Reflector) {}
-  canActivate(context: ExecutionContext) {
+  constructor(private readonly reflector: Reflector, private readonly prisma: PrismaService) {}
+  async canActivate(context: ExecutionContext) {
     if (this.reflector.getAllAndOverride<boolean>("public", [context.getHandler(), context.getClass()])) return true;
     const request = context.switchToHttp().getRequest();
     const value = request.headers.authorization;
     if (!value?.startsWith("Bearer ")) throw new UnauthorizedException("Inicia sesión para continuar.");
     const claims = verify(value.slice(7));
     if (claims.type !== "access" || !claims.sub || !claims.role) throw new UnauthorizedException("Token de acceso inválido.");
-    request.user = { id: claims.sub, username: claims.username, displayName: claims.displayName, role: claims.role } as Principal;
+    // Un usuario desactivado o eliminado pierde el acceso aunque su token no haya vencido; el rol se toma de la base.
+    const user = await this.prisma.user.findUnique({ where: { id: claims.sub }, select: { id: true, username: true, displayName: true, role: true, active: true } });
+    if (!user?.active) throw new UnauthorizedException("Tu usuario fue desactivado. Consulta con el administrador.");
+    request.user = { id: user.id, username: user.username, displayName: user.displayName, role: user.role } as Principal;
     return true;
   }
 }
